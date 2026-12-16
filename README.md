@@ -44,7 +44,7 @@ Where to read more:
 | The two workloads, with every parameter | [`bench/workloads/`](bench/workloads/) |
 | Raw logs of Vlaander's runs, unedited except as stated | [`results/`](results/) |
 | Rebuild and rerun the RVO2-3D side yourself | `bench/rvo2-3d/run.sh` (below) |
-| The benchmark write-up on vlaander.com | https://www.vlaander.com/benchmarks/kin/ (to be published) |
+| The benchmark write-up on vlaander.com | https://www.vlaander.com/benchmarks/kin/ and the [KIN vs RVO2-3D comparison](https://www.vlaander.com/compare/kin-vs-rvo2-3d/) |
 
 ### Rerun the RVO2-3D side
 
