@@ -49,6 +49,6 @@ Notes:
 - The VM was shared (1-minute load average 0.6–2.7 during these runs) and has 2 physical cores, on which 4 threads scale about 2.6× over 1; a machine with more physical cores has not been measured.
 - Differentiable mode costs 1.7× (counterflow) to 3.3× (swap) the plain solve.
 - In the swap run KIN ended with about 7% more overlapping agent pairs than RVO2-3D (120,188 vs 112,404 summed over 300 ticks; deepest 0.102 m vs 0.106 m). Both are ORCA in a fully jammed centre at dt 0.1 s; the trajectories diverge only by round-off, and neither library is safer.
-- The RVO2-3D ratio spans 1.2–3.7× because RVO2-3D's own timing varied between runs from identical builds (single-thread counterflow 3,125 µs in the run recorded in docs/bench-2026-10-08.txt, about 5,000 µs in the 2026-10-09 runs), while KIN's times agreed within about 10%; the cause was not established, so treat the ratio as indicative.
+- The RVO2-3D ratio spans 1.2–3.7× because RVO2-3D's own timing varied between runs from identical builds (single-thread counterflow 3,125 µs in the run recorded in docs/bench-2026-10-08.txt, about 5,000 µs in the 2026-10-09 runs), while KIN's times agreed within about 13% (the widest pair: single-thread AVX2 grid counterflow, 1,994 µs on 2026-10-08 and 1,757 µs on 2026-10-09); the cause was not established, so treat the ratio as indicative.
 - RVO2-3D computes in single precision and KIN in double; the residual velocity differences are float round-off.
 - The AVX-512 path was not measured: this CPU has no AVX-512.

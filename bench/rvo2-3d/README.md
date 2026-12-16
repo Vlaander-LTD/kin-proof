@@ -171,7 +171,7 @@ two trajectories diverge only by round-off, and neither library is safer.
 - **AVX-512 never executed.** KIN's AVX-512 path is compiled but this CPU has no AVX-512; it was not
   measured and is opt-in, not auto-selected.
 - **The ratio is indicative.** RVO2-3D's single-thread counterflow median was 3,124.8 µs on 2026-10-08
-  and 5,032.6 and 5,009.7 µs on 2026-10-09, from identical builds, while KIN's times agreed within about 10%. The
+  and 5,032.6 and 5,009.7 µs on 2026-10-09, from identical builds, while KIN's times agreed within about 13%. The
   cause was not established. Rerun both on your own hardware before relying on a ratio.
 - **Precision differs.** RVO2-3D is single precision, KIN double; neither was changed to match the other.
 - **One agent count and density.** 1,024 agents on a 1.2 m lattice with 16 neighbours; other sizes were

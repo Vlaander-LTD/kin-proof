@@ -27,7 +27,7 @@ Vlaander ran KIN and RVO2-3D (https://github.com/snape/RVO2-3D, Apache-2.0, comm
   source's docs/bench-2026-10-08.txt); per-agent velocities within 0.0009 m/s, 0 agents over 1 cm/s.
 - Treat the ratio as indicative. RVO2-3D's own timing varied between runs from identical builds
   (single-thread counterflow 3,125 µs on 2026-10-08, about 5,000 µs on 2026-10-09) while KIN's times
-  agreed within about 10%; the cause was not established.
+  agreed within about 13%; the cause was not established.
 - RVO2-3D computes in single precision and KIN in double; the residual velocity differences are float
   round-off.
 - In the swap workload KIN ended with about 7% more overlapping agent pairs than RVO2-3D (120,188 vs
