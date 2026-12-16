@@ -1,0 +1,44 @@
+# Checks the public files on every pull request, and runs the acceptance suite in this commit against
+# the latest published evaluation image. Runs on GitHub-hosted runners; never touches the sealed source.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: shellcheck
+        run: find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 shellcheck
+      - name: JSON parses
+        run: find . -name '*.json' -not -path './.git/*' -print0 | xargs -0 -n1 jq empty
+      - name: Every result names this engine and a 64-hex source hash
+        run: |
+          for f in results/*-bench.json; do
+            [ -e "$f" ] || continue
+            jq -e '.engine == "KIN" and (.source_sha256 | test("^[0-9a-f]{64}$"))' "$f" > /dev/null
+          done
+
+  acceptance:
+    # EVAL_IMAGE_TAG is a repository variable set after the first release.
+    if: vars.EVAL_IMAGE_TAG != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Acceptance suite against the evaluation image
+        env:
+          REF: ghcr.io/vlaander-ltd/kin-eval:${{ vars.EVAL_IMAGE_TAG }}
+        run: docker run --rm -v "$PWD/acceptance:/opt/eval/acceptance:ro" "$REF" ./acceptance/run.sh

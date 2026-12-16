@@ -1,0 +1,84 @@
+start load: 3.41 7.88 10.44 1/773 113496 Thu Oct  8 13:39:17 UTC 2026
+You have changed variables that require your cache to be deleted.
+Configure will be re-run and you may have to reset some variables.
+The following variables have changed:
+CMAKE_C_COMPILER= gcc
+CMAKE_CXX_COMPILER= g++
+
+kin-bench: 1024 agents, 300 timed ticks (+30 warm-up), detected SIMD: avx2, compiled: avx512
+
+scenario: counterflow
+configuration                   median[us]       p10       p90       min  speedup  infeasible  deflected
+scalar brute-force 1T               3383.0    3334.1    4300.8    3324.7    1.00x           0        0.0
+scalar grid 1T                      2268.7    2216.2    2447.8    2186.9    1.49x           0        0.0
+avx2 brute-force 1T                 2719.0    2680.7    3949.9    2665.1    1.24x           0        0.0
+avx2 grid 1T                        1756.3    1703.9    2026.6    1675.1    1.93x           0        0.0
+scalar grid 4T                       857.3     832.7    1028.5     810.6    3.95x           0        0.0
+avx2 grid 2T                         958.0     924.2    1182.5     897.3    3.53x           0        0.0
+avx2 grid 3T                         857.9     833.8     964.5     813.3    3.94x           0        0.0
+avx2 grid 4T                         690.9     666.9     768.6     638.2    4.90x           0        0.0
+avx512 grid 4T                 unavailable on this CPU/build
+avx2 grid 4T hierarchical            694.9     672.3     777.0     653.0    4.87x           0        0.0
+avx2 grid 4T differentiable         1131.9    1105.5    1334.6    1094.5    2.99x           0        0.0
+avx2 grid 4T diff+hier              1138.7    1100.1    4331.6    1084.2    2.97x           0        0.0
+scalar grid 1T differentiable       3252.0    3193.1    3479.5    3156.9    1.04x           0        0.0
+
+scenario: swap
+configuration                   median[us]       p10       p90       min  speedup  infeasible  deflected
+scalar brute-force 1T               7159.6    6364.0    7880.5    6056.4    1.00x      123748      961.5
+scalar grid 1T                      3388.0    3246.1    3534.5    3054.5    2.11x      123748      961.5
+avx2 brute-force 1T                 6518.1    6028.5    7916.7    5323.1    1.10x      123748      961.5
+avx2 grid 1T                        2866.7    2690.2    3011.8    2591.6    2.50x      123748      961.5
+scalar grid 4T                      1249.0    1188.7    1471.8    1136.8    5.73x      123748      961.5
+avx2 grid 2T                        1603.5    1492.9    1999.6    1418.9    4.46x      123748      961.5
+avx2 grid 3T                        1375.6    1281.5    1460.0    1209.6    5.20x      123748      961.5
+avx2 grid 4T                        1092.5    1033.3    1277.6     978.7    6.55x      123748      961.5
+avx512 grid 4T                 unavailable on this CPU/build
+avx2 grid 4T hierarchical           1077.4    1016.2    2894.2     965.3    6.65x      123151      967.2
+avx2 grid 4T differentiable         3596.2    3234.7    6082.7    3004.0    1.99x      123748      961.5
+avx2 grid 4T diff+hier              3612.0    3173.0    8003.3    2977.4    1.98x      123151      967.2
+scalar grid 1T differentiable       9412.2    8030.8   10428.7    7264.8    0.76x      123748      961.5
+
+kernel micro-benchmark (single thread)
+path        plane ns/pair      dist2 ns/cand
+scalar              38.94              0.462   (checksum 5.83e+06)
+avx2                12.64              0.260   (checksum 5.83e+06)
+avx512        unavailable
+kin-vs-rvo2: 1024 agents, 300 timed ticks (+30 warm-up), KIN SIMD detected avx2
+
+=== scenario: counterflow ===
+agreement (identical float-rounded state into both, one step each):
+  tick    0:    0/1024 agents deflected | max |dv| 0 m/s, mean 0, >1e-4: 0, >1e-2: 0
+  tick   10:    0/1024 agents deflected | max |dv| 0 m/s, mean 0, >1e-4: 0, >1e-2: 0
+  tick   30:    0/1024 agents deflected | max |dv| 0 m/s, mean 0, >1e-4: 0, >1e-2: 0
+  tick   60:    0/1024 agents deflected | max |dv| 0 m/s, mean 0, >1e-4: 0, >1e-2: 0
+  tick  100:    0/1024 agents deflected | max |dv| 0 m/s, mean 0, >1e-4: 0, >1e-2: 0
+  tick  200:    0/1024 agents deflected | max |dv| 0 m/s, mean 0, >1e-4: 0, >1e-2: 0
+  tick  300:    0/1024 agents deflected | max |dv| 0 m/s, mean 0, >1e-4: 0, >1e-2: 0
+
+configuration             median[us]       p10       p90 overlap pairs  max depth[m]
+RVO2-3D (float) 1T            3124.8    3090.5    3483.1             0             0
+RVO2-3D (float) 4T            1263.2    1246.5    1493.2             0             0
+KIN scalar grid 1T            2521.2    2341.9    3289.8             0             0   1.24x vs RVO2-3D 1T
+KIN avx2 grid 1T              1994.1    1813.9    2114.9             0             0   1.57x vs RVO2-3D 1T
+KIN scalar grid 4T             930.7     884.8    2625.4             0             0   1.36x vs RVO2-3D 4T
+KIN avx2 grid 4T               762.6     734.2    2150.5             0             0   1.66x vs RVO2-3D 4T
+
+=== scenario: swap ===
+agreement (identical float-rounded state into both, one step each):
+  tick    0: 1024/1024 agents deflected | max |dv| 3.58e-07 m/s, mean 1.9e-08, >1e-4: 0, >1e-2: 0
+  tick   10: 1024/1024 agents deflected | max |dv| 4.16e-07 m/s, mean 4.78e-08, >1e-4: 0, >1e-2: 0
+  tick   30: 1024/1024 agents deflected | max |dv| 2.96e-06 m/s, mean 1.28e-07, >1e-4: 0, >1e-2: 0
+  tick   60: 1024/1024 agents deflected | max |dv| 1.88e-05 m/s, mean 3.5e-07, >1e-4: 0, >1e-2: 0
+  tick  100: 1024/1024 agents deflected | max |dv| 0.000899 m/s, mean 1.73e-06, >1e-4: 2, >1e-2: 0
+  tick  200:  981/1024 agents deflected | max |dv| 1.16e-05 m/s, mean 2.52e-07, >1e-4: 0, >1e-2: 0
+  tick  300:  825/1024 agents deflected | max |dv| 1.6e-05 m/s, mean 2.38e-07, >1e-4: 0, >1e-2: 0
+
+configuration             median[us]       p10       p90 overlap pairs  max depth[m]
+RVO2-3D (float) 1T            6074.8    5412.4    6689.9        112404         0.106
+RVO2-3D (float) 4T            2358.7    2163.1    4826.6        112404         0.106
+KIN scalar grid 1T            3673.5    3512.7    4186.5        120188         0.102   1.65x vs RVO2-3D 1T
+KIN avx2 grid 1T              3009.1    2862.7    3233.8        120188         0.102   2.02x vs RVO2-3D 1T
+KIN scalar grid 4T            1267.7    1224.7    1493.1        120188         0.102   1.86x vs RVO2-3D 4T
+KIN avx2 grid 4T              1071.5    1018.3    2653.4        120188         0.102   2.20x vs RVO2-3D 4T
+after KIN load: 3.85 7.30 10.10 1/776 114304 Thu Oct  8 13:40:08 UTC 2026

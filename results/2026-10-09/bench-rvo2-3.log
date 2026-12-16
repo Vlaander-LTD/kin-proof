@@ -1,0 +1,59 @@
+# 2026-10-09T13:45:51Z load before: 1.98 1.89 2.85 1/737 75578
+# cmd: docker run --rm --cpus=4 --user 1000:1000 -e HOME=/tmp --security-opt seccomp=unconfined -v /tmp/claude-1000/verify/KIN/src/KIN:/src:ro -v /tmp/claude-1000/verify/KIN:/w -w /w kin-build:local bash -c 'rm -rf /w/rvo2 && CXX=g++ sh /src/scripts/bench_rvo2.sh /w/rvo2 --scenario all'
+RVO2-3D c726b3c537639ca2cf202c49bcae0f6b7889f344 in /w/rvo2/RVO2-3D
+[1/18] [KIN build step: file name removed]
+[2/18] [KIN build step: file name removed]
+[3/18] [KIN build step: file name removed]
+[4/18] [KIN build step: file name removed]
+[5/18] [KIN build step: file name removed]
+[6/18] Building CXX object CMakeFiles/rvo2_external.dir/w/rvo2/RVO2-3D/src/KdTree.cc.o
+[7/18] Building CXX object CMakeFiles/rvo2_external.dir/w/rvo2/RVO2-3D/src/Plane.cc.o
+[8/18] [KIN build step: file name removed]
+[9/18] Building CXX object CMakeFiles/rvo2_external.dir/w/rvo2/RVO2-3D/src/Agent.cc.o
+[10/18] [KIN build step: file name removed]
+[11/18] [KIN build step: file name removed]
+[12/18] [KIN build step: file name removed]
+[13/18] Building CXX object CMakeFiles/rvo2_external.dir/w/rvo2/RVO2-3D/src/RVOSimulator.cc.o
+[14/18] [KIN build step: file name removed]
+[15/18] Building CXX object CMakeFiles/rvo2_external.dir/w/rvo2/RVO2-3D/src/Vector3.cc.o
+[16/18] Linking CXX static library librvo2_external.a
+[17/18] Building CXX object CMakeFiles/kin-vs-rvo2.dir/bench/kin_vs_rvo2.cpp.o
+[18/18] Linking CXX executable kin-vs-rvo2
+kin-vs-rvo2: 1024 agents, 300 timed ticks (+30 warm-up), KIN SIMD detected avx2
+
+=== scenario: counterflow ===
+agreement (identical float-rounded state into both, one step each):
+  tick    0:    0/1024 agents deflected | max |dv| 0 m/s, mean 0, >1e-4: 0, >1e-2: 0
+  tick   10:    0/1024 agents deflected | max |dv| 0 m/s, mean 0, >1e-4: 0, >1e-2: 0
+  tick   30:    0/1024 agents deflected | max |dv| 0 m/s, mean 0, >1e-4: 0, >1e-2: 0
+  tick   60:    0/1024 agents deflected | max |dv| 0 m/s, mean 0, >1e-4: 0, >1e-2: 0
+  tick  100:    0/1024 agents deflected | max |dv| 0 m/s, mean 0, >1e-4: 0, >1e-2: 0
+  tick  200:    0/1024 agents deflected | max |dv| 0 m/s, mean 0, >1e-4: 0, >1e-2: 0
+  tick  300:    0/1024 agents deflected | max |dv| 0 m/s, mean 0, >1e-4: 0, >1e-2: 0
+
+configuration             median[us]       p10       p90 overlap pairs  max depth[m]
+RVO2-3D (float) 1T            5009.7    4992.0    5569.5             0             0
+RVO2-3D (float) 4T            1908.3    1888.5    2234.8             0             0
+KIN scalar grid 1T            2292.6    2235.1    2571.6             0             0   2.19x vs RVO2-3D 1T
+KIN avx2 grid 1T              1772.3    1721.7    2094.6             0             0   2.83x vs RVO2-3D 1T
+KIN scalar grid 4T             864.1     837.0    1142.8             0             0   2.21x vs RVO2-3D 4T
+KIN avx2 grid 4T               697.7     669.1    1427.1             0             0   2.74x vs RVO2-3D 4T
+
+=== scenario: swap ===
+agreement (identical float-rounded state into both, one step each):
+  tick    0: 1024/1024 agents deflected | max |dv| 3.58e-07 m/s, mean 1.9e-08, >1e-4: 0, >1e-2: 0
+  tick   10: 1024/1024 agents deflected | max |dv| 4.16e-07 m/s, mean 4.78e-08, >1e-4: 0, >1e-2: 0
+  tick   30: 1024/1024 agents deflected | max |dv| 2.96e-06 m/s, mean 1.28e-07, >1e-4: 0, >1e-2: 0
+  tick   60: 1024/1024 agents deflected | max |dv| 1.88e-05 m/s, mean 3.5e-07, >1e-4: 0, >1e-2: 0
+  tick  100: 1024/1024 agents deflected | max |dv| 0.000899 m/s, mean 1.73e-06, >1e-4: 2, >1e-2: 0
+  tick  200:  981/1024 agents deflected | max |dv| 1.16e-05 m/s, mean 2.52e-07, >1e-4: 0, >1e-2: 0
+  tick  300:  825/1024 agents deflected | max |dv| 1.6e-05 m/s, mean 2.38e-07, >1e-4: 0, >1e-2: 0
+
+configuration             median[us]       p10       p90 overlap pairs  max depth[m]
+RVO2-3D (float) 1T           10773.3    9231.7   11806.1        112404         0.106
+RVO2-3D (float) 4T            3966.6    3524.4    4882.2        112404         0.106
+KIN scalar grid 1T            3418.8    3194.9    3796.7        120188         0.102   3.15x vs RVO2-3D 1T
+KIN avx2 grid 1T              3015.0    2739.5    3906.8        120188         0.102   3.57x vs RVO2-3D 1T
+KIN scalar grid 4T            1273.7    1193.2    2718.1        120188         0.102   3.11x vs RVO2-3D 4T
+KIN avx2 grid 4T              1091.0    1032.2    1862.1        120188         0.102   3.64x vs RVO2-3D 4T
+# load after: 2.65 2.07 2.88 1/702 76317

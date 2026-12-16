@@ -1,0 +1,42 @@
+# 2026-10-09T13:38:35Z load before: 1.07 2.23 3.47 1/704 68200
+# cmd: docker run --rm --cpus=4 --user 1000:1000 -e HOME=/tmp --security-opt seccomp=unconfined -v /tmp/claude-1000/verify/KIN/src/KIN:/src:ro -v /tmp/claude-1000/verify/KIN:/w -w /w kin-build:local bash -c 'rm -rf /w/b-gcc && cmake -S /src -B /w/b-gcc -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ -DCMAKE_C_COMPILER=gcc >/dev/null && cmake --build /w/b-gcc -j4 >/dev/null && /w/b-gcc/kin-bench --scenario all'
+kin-bench: 1024 agents, 300 timed ticks (+30 warm-up), detected SIMD: avx2, compiled: avx512
+
+scenario: counterflow
+configuration                   median[us]       p10       p90       min  speedup  infeasible  deflected
+scalar brute-force 1T               3407.5    3358.9    3927.9    3352.3    1.00x           0        0.0
+scalar grid 1T                      2274.6    2214.0    2663.0    2173.5    1.50x           0        0.0
+avx2 brute-force 1T                 2688.4    2671.3    2877.7    2663.0    1.27x           0        0.0
+avx2 grid 1T                        1752.5    1699.7    1981.0    1668.1    1.94x           0        0.0
+scalar grid 4T                       859.8     835.5    3848.9     808.5    3.96x           0        0.0
+avx2 grid 2T                        1074.5     933.7    1282.3     906.1    3.17x           0        0.0
+avx2 grid 3T                         842.6     819.4     946.8     800.2    4.04x           0        0.0
+avx2 grid 4T                         684.7     662.9     752.9     636.8    4.98x           0        0.0
+avx512 grid 4T                 unavailable on this CPU/build
+avx2 grid 4T hierarchical            688.8     665.2     759.7     637.7    4.95x           0        0.0
+avx2 grid 4T differentiable         1135.8    1112.1    1339.2    1091.5    3.00x           0        0.0
+avx2 grid 4T diff+hier              1137.6    1104.7    5618.2    1093.0    3.00x           0        0.0
+scalar grid 1T differentiable       3251.7    3181.8    3678.0    3150.2    1.05x           0        0.0
+
+scenario: swap
+configuration                   median[us]       p10       p90       min  speedup  infeasible  deflected
+scalar brute-force 1T               7104.3    6372.2    7451.2    6009.4    1.00x      123748      961.5
+scalar grid 1T                      3376.1    3234.3    3597.5    3069.9    2.10x      123748      961.5
+avx2 brute-force 1T                 6520.7    5697.1    7516.0    5362.8    1.09x      123748      961.5
+avx2 grid 1T                        2875.3    2684.8    3042.8    2578.2    2.47x      123748      961.5
+scalar grid 4T                      1236.4    1173.4    1333.2    1135.8    5.75x      123748      961.5
+avx2 grid 2T                        1573.3    1466.4    1936.3    1406.8    4.52x      123748      961.5
+avx2 grid 3T                        1363.5    1250.4    1449.6    1174.6    5.21x      123748      961.5
+avx2 grid 4T                        1083.3    1025.4    1176.1     985.6    6.56x      123748      961.5
+avx512 grid 4T                 unavailable on this CPU/build
+avx2 grid 4T hierarchical           1059.4    1005.0    1127.0     956.5    6.71x      123151      967.2
+avx2 grid 4T differentiable         3579.3    3258.1    6605.8    3042.0    1.98x      123748      961.5
+avx2 grid 4T diff+hier              3561.5    3177.7    3820.1    2964.5    1.99x      123151      967.2
+scalar grid 1T differentiable       9404.7    7882.9    9981.4    7196.1    0.76x      123748      961.5
+
+kernel micro-benchmark (single thread)
+path        plane ns/pair      dist2 ns/cand
+scalar              35.86              0.452   (checksum 5.83e+06)
+avx2                13.06              0.436   (checksum 5.83e+06)
+avx512        unavailable
+# load after: 1.69 2.27 3.43 1/700 68775

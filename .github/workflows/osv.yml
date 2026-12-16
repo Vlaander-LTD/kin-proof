@@ -1,0 +1,63 @@
+# OSV-Scanner: known vulnerabilities in the lockfiles of the public code (on every change and weekly),
+# and in the SBOM attached to each published release.
+name: osv
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "29 6 * * 3"
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  lockfiles:
+    if: github.event_name != 'release'
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+    with:
+      # Uploading results needs code scanning (free once the repository is public).
+      upload-sarif: ${{ github.event.repository.visibility == 'public' }}
+      scan-args: |-
+        --allow-no-lockfiles
+        -r
+        ./
+
+  release-sbom:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Download the release SBOM
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern sbom.spdx.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: release-sbom
+          path: sbom.spdx.json
+          if-no-files-found: error
+
+  sbom:
+    needs: release-sbom
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+    with:
+      # Uploading results needs code scanning (free once the repository is public).
+      upload-sarif: ${{ github.event.repository.visibility == 'public' }}
+      download-artifact: release-sbom
+      scan-args: |-
+        -L
+        ./sbom.spdx.json

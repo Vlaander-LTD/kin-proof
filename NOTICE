@@ -1,0 +1,11 @@
+KIN proof repository
+Copyright 2026 Vlaander LTD
+
+The Apache License, Version 2.0 in LICENSE covers only the files in this repository (tests,
+benchmark harness, workloads, raw benchmark logs, workflows and documentation). It does not cover the
+KIN engine source code, which is licensed separately: https://www.vlaander.com/products/kin/
+
+This repository does not contain RVO2-3D. bench/rvo2-3d/run.sh downloads RVO2-3D
+(https://github.com/snape/RVO2-3D, Apache License 2.0) from its upstream repository at a pinned commit
+and builds it in a scratch directory; its own LICENSE applies to it. The name RVO2-3D is used only to
+identify the library compared against; it does not imply any endorsement by its authors.

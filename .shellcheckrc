@@ -1,0 +1,2 @@
+# Lets shellcheck follow the sourced harness (paths relative to the repository root, where CI runs it).
+external-sources=true

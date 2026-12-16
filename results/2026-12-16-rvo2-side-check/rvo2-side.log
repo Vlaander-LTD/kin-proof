@@ -1,0 +1,15 @@
+RVO2-3D c726b3c537639ca2cf202c49bcae0f6b7889f344 in /tmp/claude-1000/s/705779534489/scratchpad/rw/RVO2-3D
+# 2026-12-16T02:06:19Z load before: 2.89 1.77 1.13 1/587 14123
+# compiler: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+rvo2-side: 1024 agents, 300 timed ticks (+30 warm-up), RVO2-3D only
+
+=== scenario: counterflow ===
+configuration             median[us]       p10       p90 overlap pairs  max depth[m]
+RVO2-3D (float) 1T            5189.5    5148.7    5788.9             0             0
+RVO2-3D (float) 4T            1947.3    1933.2    2953.3             0             0
+
+=== scenario: swap ===
+configuration             median[us]       p10       p90 overlap pairs  max depth[m]
+RVO2-3D (float) 1T           11070.8    9515.9   12072.9        112404         0.106
+RVO2-3D (float) 4T            4055.5    3750.6    6295.5        112404         0.106
+# load after: 3.14 1.86 1.16 1/579 14208

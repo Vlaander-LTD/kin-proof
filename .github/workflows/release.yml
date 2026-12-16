@@ -1,0 +1,138 @@
+# On a version tag: builds the KIN evaluation image from the sealed source, pushes it to GHCR,
+# attests its provenance and its SPDX SBOM, then assembles the diligence pack as a DRAFT release for a
+# maintainer to review and publish. The sealed source and the build log never leave the runner.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/vlaander-ltd/kin-eval
+
+jobs:
+  eval-image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch sealed source (output suppressed, never uploaded)
+        env:
+          SEALED_SOURCE_URL: ${{ secrets.SEALED_SOURCE_URL }}
+          SEALED_SOURCE_TOKEN: ${{ secrets.SEALED_SOURCE_TOKEN }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/sealed"
+          ./bench/fetch-sealed.sh "$RUNNER_TEMP/sealed/src.tar.gz" > /dev/null 2>&1
+
+      - name: SHA-256 must match catalog.json
+        run: ./bench/check-sha.sh "$RUNNER_TEMP/sealed/src.tar.gz"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push the capped, expiring image (build output suppressed)
+        id: build
+        env:
+          VERSION: ${{ github.ref_name }}
+          EVAL_CAP: ${{ vars.EVAL_CAP }}
+        run: |
+          expires=$(( $(date -u +%s) + 30 * 24 * 3600 ))
+          if ! docker buildx build --progress=quiet --provenance=false --sbom=false \
+              --build-context "sealed=$RUNNER_TEMP/sealed" \
+              --build-arg "EVAL_EXPIRES=$expires" --build-arg "EVAL_CAP=$EVAL_CAP" \
+              --file eval/Dockerfile --tag "$IMAGE:$VERSION" \
+              --metadata-file "$RUNNER_TEMP/meta.json" --push . > "$RUNNER_TEMP/build.log" 2>&1; then
+            echo "::error::The image build failed. Its log is not published."
+            exit 1
+          fi
+          echo "digest=$(jq -r '."containerimage.digest"' "$RUNNER_TEMP/meta.json")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+
+      - uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        with:
+          image: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ secrets.GITHUB_TOKEN }}
+          format: spdx-json
+          output-file: sbom.spdx.json
+          upload-artifact: false
+
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          sbom-path: sbom.spdx.json
+          push-to-registry: true
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: sbom
+          path: sbom.spdx.json
+          if-no-files-found: error
+
+      - name: Delete the sealed source and the build log
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/sealed" "$RUNNER_TEMP/build.log"
+          docker buildx prune --all --force > /dev/null 2>&1 || true
+
+  diligence-pack:
+    needs: eval-image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sbom
+          path: pack
+
+      - name: Assemble the diligence pack
+        env:
+          DIGEST: ${{ needs.eval-image.outputs.digest }}
+          VERSION: ${{ github.ref_name }}
+        run: ./.github/scripts/diligence-pack.sh pack "$IMAGE@$DIGEST"
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: pack/*
+
+      - name: Create a draft release (a maintainer reviews and publishes it)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" --draft --verify-tag --title "KIN $TAG" --notes-file pack/RELEASE-NOTES.md pack/*
