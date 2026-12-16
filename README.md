@@ -78,7 +78,7 @@ the machine above only.
   delivers the source archive, whose SHA-256 is pinned at the top of this file and in
   [catalog.json](https://www.vlaander.com/catalog.json).
 - **AI agents:** an agent can get a free quote, without a key or sign-up, from Vlaander's MCP server
-  at `https://api.vlaander.com/mcp/catalog` (Streamable HTTP): `get_engine` with `KIN` for the
+  at `https://api.vlaander.com/mcp/catalog?src=github` (Streamable HTTP): `get_engine` with `KIN` for the
   evidence, `request_quote` with `{"product":"KIN"}` for a firm price valid 24 hours. A quote commits
   no one; an agent cannot sign or pay, the person at the buying company does.
 
